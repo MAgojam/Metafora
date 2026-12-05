@@ -13,8 +13,10 @@ for(model in names(model_specs))local({name<-model
     with_mocked_bindings(
      expect_true(a$.__enclos_env__$private$.mzForestPlot(a$results$mzForestPlot)),
      forest=function(...) {captured<<-list(...);result<<-do.call(native,captured);result},
-     addpoly=function(...) {args<-list(...);polys[[length(polys)+1L]]<<-args;do.call(poly,args)},
-     .package='Metafora')
+     # addpoly.rma richiama il generico con i beta: contare solo le chiamate
+     # del modulo sui fit, non anche il dispatch numerico interno di metafor.
+     addpoly=function(...) {args<-list(...);if(inherits(args[[1L]],'rma'))polys[[length(polys)+1L]]<<-args;do.call(poly,args)},
+     .package='metafor')
     expect_equal(a$modelResults$b,reference$b)
     expect_equal(a$modelResults$se,reference$se)
     expect_equal(predict(a$modelResults)$pi.lb,predict(reference)$pi.lb)
@@ -47,7 +49,7 @@ for(model in names(model_specs))local({name<-model
    a<-make_analysis(name,extra=opts);args<-NULL
    with_mocked_bindings(
     expect_true(a$.__enclos_env__$private$.mzForestPlot(a$results$mzForestPlot)),
-    forest=function(...) {args<<-list(...);do.call(native,args)},.package='Metafora')
+    forest=function(...) {args<<-list(...);do.call(native,args)},.package='metafor')
    expect_null(args$predstyle)
   },finally={dev.off();unlink(file)})
  })

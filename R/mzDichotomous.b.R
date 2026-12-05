@@ -164,6 +164,7 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
                 private$.mfsc <- MetaforServiceClass$new()
                 mzInitTableLifecycle(self)
                 mzInitCumulative(self)
+                .mzInitTost(self)
 
                 # Variabili richieste per la meta-analisi
                 reqVars <- private$.requiredVars[[self$options$tabbedControlModelType]]
@@ -181,6 +182,7 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
             },
 
             .postInit = function() {
+                .mzUpdateTost(self)
                 mzRestoreTableMetadata(self)
                 mzApplyCachedSize(self$results$cumulativePlot, self$results$cumulativePlotSizeCache)
                                                 
@@ -212,6 +214,7 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
 
             ## Funzioni di esecuzione
             .run = function() {
+                .mzUpdateTost(self)
                 on.exit(.mzApplyD3Exports(self),add=TRUE)
 
                 finishLog <- .mzBeginAnalysisLog(self)
@@ -1313,6 +1316,8 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
                     return(FALSE)
                 }
 
+                if (.mzTostHasModerators(self, plotData)) return(FALSE)
+
                 tostPlot <- TOSTER::TOSTmeta(
                     ES = plotData$beta[1],
                     se = plotData$se[1],
@@ -1343,7 +1348,9 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
                                      ),
                                      "RR" = switch(self$options$labbeTransf,
                                                    "exp"    = exp,
-                                                   "plogis" = plogis,
+                                                   # RR usa log-rischi, non log-odds:
+                                                   # la scala Risk richiede exp, non plogis.
+                                                   "plogis" = exp,
                                                    NULL
                                      ),
                                      NULL  # RD, AS: nessuna trasformazione
@@ -1357,11 +1364,11 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
                                                    "Log Odds"
                                      ),
                                      "RR" = switch(self$options$labbeTransf,
-                                                   "exp"    = "Risk Ratio",
+                                                   "exp"    = .("Risk (0-1)"),
                                                    "plogis" = "Risk (0-1)",
                                                    "Log Risk"
                                      ),
-                                     "RD" = .("Risk Difference"),
+                                     "RD" = .("Risk (0-1)"),
                                      "AS" = .("Arcsine-transformed Risk"),
                                      "Outcome"
                 )
@@ -1461,8 +1468,8 @@ mzDichotomousClass <- if (requireNamespace("jmvcore")) {
                                     font.lab = 3)
                   }
 
-                  # Linea dell'estimate del modello da (0,0) sulla scala originale
-                  abline(a = 0, b = as.numeric(plotData$b),
+                  # Linea pooled nella geometria di radial.rma: transf modifica solo i tick.
+                  graphics::abline(a = 0, b = if (center_arg) 0 else as.numeric(plotData$b),
                          col = "firebrick", lwd = 1.5, lty = "dashed")
 
                   mtext(sprintf(.("Radial Plot [%s]"), self$options$modelmea),

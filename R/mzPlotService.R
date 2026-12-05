@@ -376,6 +376,7 @@ mzUpdateCachedFunnelPlot <- function(image, model, options) {
   # se una qualsiasi cambia, identical() fallisce e forza il re-render anche
   # quando il modello resta lo stesso oggetto.
   renderState <- list(
+    renderVersion = 'null-significance-contours-1',
     model = model,
     opts  = list(
       yaxis             = options$yaxis,
@@ -391,6 +392,10 @@ mzUpdateCachedFunnelPlot <- function(image, model, options) {
   
   if (!identical(image$state, renderState)) {
     jinfo("[IMG/FUNNEL] invalidate", .loc = "mzPlotService.R:393")
+    if (!identical(image$state$renderVersion, renderState$renderVersion)) {
+      image$.setPath(NULL)
+      image$.setPlot(NULL)
+    }
     image$setState(renderState)
     
   } else {
@@ -865,7 +870,7 @@ mzForestPlotAll <- function(plotData, self = NULL,
         if (!is.null(args$shade) && is.null(args$colshade))
             args$colshade <- getFromNamespace('.coladj','metafor')(
                 graphics::par(c('bg','fg')),dark=.1,light=-.1)
-        result <- do.call(forest,args)
+        result <- do.call(metafor::forest,args)
         result$mzShading <- .mzClassicForestShading(plotData,args,result)
         result$mzHeaderShading <- groupHeaderShading
         if (!is.null(groupHeaderShading))
@@ -1525,11 +1530,11 @@ mzForestPlotAll <- function(plotData, self = NULL,
                         # Disegna diamante senza etichetta (già disegnata sopra)
                         if (extendedPrediction && resSub$k >= 2L) {
                             # Il renderer metafor aggiunge limiti, forma e annotazioni coerenti.
-                            addpoly(resSub, row=c(diamondRows[i],diamondRows[i]-1),
+                            metafor::addpoly(resSub, row=c(diamondRows[i],diamondRows[i]-1),
                                 cex=cex,atransf=atransf,targs=targs,
                                 mlab=c("","Prediction interval"),addpred=TRUE,
                                 predstyle=predictionStyle,col=subCol,border="black")
-                        } else addpoly(resSub,
+                        } else metafor::addpoly(resSub,
                             row = diamondRows[i], cex = cex,
                             atransf = atransf, mlab = "",
                             col = subCol, border = "black"

@@ -920,6 +920,8 @@ mzHtmlTost <- function(res,
                        title = .("Equivalence Test (TOST)"),
                        jamovi_blue = "#3E6DA9", self=NULL) {
   self <- .mzTranslationSelf(self)
+  # Il TOST generico riguarda il modello senza moderatori, non l'intercetta.
+  if (.mzTostHasModerators(self, res)) return('')
   # =========================
   # Controlli preliminari
   # =========================

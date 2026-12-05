@@ -1,5 +1,6 @@
 ^srcjs$
 ^md$
+^PROJECT_NOTES[.]md$
 ^tools$
 ^build$
 ^releases$

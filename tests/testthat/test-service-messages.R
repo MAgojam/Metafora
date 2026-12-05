@@ -39,7 +39,7 @@ test_that('logging is opt-in, portable and records only the supplied run metadat
     get('set_logflags',ns)('posOff')
     output <- paste(readLines(flags$fleWUD,warn=FALSE),collapse='\n')
     expect_match(output,'Environment: R',fixed=TRUE)
-    expect_match(output,'Metafora=2.0.0',fixed=TRUE)
+    expect_match(output,paste0('Metafora=',utils::packageVersion('Metafora')),fixed=TRUE)
     expect_match(output,'ANALYSIS BEGIN',fixed=TRUE)
     expect_match(output,'ANALYSIS END',fixed=TRUE)
     expect_match(output,'moderators = 1',fixed=TRUE)

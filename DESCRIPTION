@@ -1,8 +1,8 @@
 Package: Metafora
 Type: Package
 Title: A Unified Synthesis Tool
-Version: 2.0.1
-Date: 2026-11-18
+Version: 2.0.2
+Date: 2026-12-05
 Authors@R: c(
     person("Maurizio", "Agosti", email = "magosti@gmail.com", role = c("aut", "cre")),
     person("Jonathon", "Love", role = "ctb")
@@ -21,9 +21,9 @@ Encoding: UTF-8
 Imports: 
     jmvcore (>= 2.4.2),
     BiasedUrn,
-    ggplot2 (>= 2.2.1),
     gsl,
     graphics,
+    grDevices,
     grid,
     png,
     digest,

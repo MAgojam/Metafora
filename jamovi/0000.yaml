@@ -3,13 +3,13 @@ title: A Unified Synthesis Tool
 name: Metafora
 menuIcons:
   Metafora: analysis-metafora.svg
-version: 2.0.1
+version: 2.0.2
 jms: '1.0'
 authors:
   - Maurizio Agosti
   - Jonathon Love
 maintainer: Maurizio Agosti <magosti@gmail.com>
-date: '2026-11-18'
+date: '2026-12-05'
 type: R
 description: >-
   This versatile module provides a streamlined interface for conducting

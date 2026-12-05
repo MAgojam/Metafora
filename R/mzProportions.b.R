@@ -161,6 +161,7 @@ mzProportionsClass <- if (requireNamespace("jmvcore")) {
                 private$.mfsc <- MetaforServiceClass$new()
                 mzInitTableLifecycle(self)
                 mzInitCumulative(self)
+                .mzInitTost(self)
 
                 # Variabili richieste per la meta-analisi
                 reqVars <- private$.requiredVars[[self$options$tabbedControlModelType]]
@@ -177,6 +178,7 @@ mzProportionsClass <- if (requireNamespace("jmvcore")) {
             },
 
             .postInit = function() {
+                .mzUpdateTost(self)
                 mzRestoreTableMetadata(self)
                 mzApplyCachedSize(self$results$cumulativePlot, self$results$cumulativePlotSizeCache)
 
@@ -200,6 +202,7 @@ mzProportionsClass <- if (requireNamespace("jmvcore")) {
 
             ## Funzioni di esecuzione
             .run = function() {
+                .mzUpdateTost(self)
                 on.exit(.mzApplyD3Exports(self),add=TRUE)
 
                 finishLog <- .mzBeginAnalysisLog(self)
@@ -1213,6 +1216,8 @@ mzProportionsClass <- if (requireNamespace("jmvcore")) {
                     return(FALSE)
                 }
 
+                if (.mzTostHasModerators(self, plotData)) return(FALSE)
+
                 tostPlot <- TOSTER::TOSTmeta(
                     ES = plotData$beta[1],
                     se = plotData$se[1],
@@ -1263,12 +1268,9 @@ mzProportionsClass <- if (requireNamespace("jmvcore")) {
                             las = 1, col = "#3E6DA9",
                             col.lab = "#3E6DA9", font.lab = 3
                         )
-                        # Linea dell'estimate
-                        if (is.null(transf_arg)) {
-                            abline(a = 0, b = as.numeric(plotData$b), col = "firebrick", lwd = 1.5, lty = "dashed")
-                        } else {
-                            abline(a = 0, b = transf_arg(as.numeric(plotData$b)), col = "firebrick", lwd = 1.5, lty = "dashed")
-                        }
+                        # Linea pooled nella geometria di radial.rma: transf modifica solo i tick.
+                        graphics::abline(a = 0, b = if (center_arg) 0 else as.numeric(plotData$b),
+                            col = "firebrick", lwd = 1.5, lty = "dashed")
                         mtext(sprintf(.("Radial Plot [%s]"), self$options$modelmea),
                             side = 3, adj = 1, cex = 0.85, col = "#3E6DA9", line = 0.3
                         )

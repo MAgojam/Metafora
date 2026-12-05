@@ -160,6 +160,7 @@ mzCorrelationsClass <- if (requireNamespace("jmvcore")) {
                 private$.mfsc <- MetaforServiceClass$new()
                 mzInitTableLifecycle(self)
                 mzInitCumulative(self)
+                .mzInitTost(self)
 
                 # Variabili richieste per la meta-analisi
                 reqVars <- private$.requiredVars[[self$options$tabbedControlModelType]]
@@ -176,6 +177,7 @@ mzCorrelationsClass <- if (requireNamespace("jmvcore")) {
             },
 
             .postInit = function() {
+                .mzUpdateTost(self)
                 mzRestoreTableMetadata(self)
                 mzApplyCachedSize(self$results$cumulativePlot, self$results$cumulativePlotSizeCache)
 
@@ -199,6 +201,7 @@ mzCorrelationsClass <- if (requireNamespace("jmvcore")) {
 
             ## Funzioni di esecuzione
             .run = function() {
+                .mzUpdateTost(self)
                 on.exit(.mzApplyD3Exports(self),add=TRUE)
 
                 finishLog <- .mzBeginAnalysisLog(self)
@@ -1204,6 +1207,8 @@ mzCorrelationsClass <- if (requireNamespace("jmvcore")) {
                     return(FALSE)
                 }
 
+                if (.mzTostHasModerators(self, plotData)) return(FALSE)
+
                 tostPlot <- TOSTER::TOSTmeta(
                     ES = plotData$beta[1],
                     se = plotData$se[1],
@@ -1257,8 +1262,8 @@ mzCorrelationsClass <- if (requireNamespace("jmvcore")) {
                     )
                   }
 
-                  # Linea dell'estimate (correttamente calcolata sulla scala originale)
-                  abline(a = 0, b = as.numeric(plotData$b), col = "firebrick", lwd = 1.5, lty = "dashed")
+                  # Linea pooled nella geometria di radial.rma: transf modifica solo i tick.
+                  graphics::abline(a = 0, b = if (center_arg) 0 else as.numeric(plotData$b), col = "firebrick", lwd = 1.5, lty = "dashed")
 
                   mtext(sprintf(.("Radial Plot [%s]"), self$options$modelmea),
                         side = 3, adj = 1, cex = 0.85, col = "#3E6DA9", line = 0.3

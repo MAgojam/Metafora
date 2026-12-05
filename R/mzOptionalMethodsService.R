@@ -1,10 +1,44 @@
 # Orchestrazione condivisa dei metodi opzionali dei sei modelli.
 # I renderer HTML restano separati dai contratti delle librerie statistiche.
 
+.mzTostHasModerators <- function(self, model=NULL) {
+    length(unlist(self$options$moderator, use.names=FALSE)) > 0L ||
+        (!is.null(model) && !isTRUE(model$int.only))
+}
+
+.mzInitTost <- function(self) {
+    if (is.null(self$results$items$tostNotice)) {
+        notice <- jmvcore::Notice$new(options=self$options, name='tostNotice',
+            type=jmvcore::NoticeType$WARNING, visible=FALSE, clearWith=character())
+        self$results$insert(match('mzTostPlot', self$results$itemNames), notice)
+    }
+}
+
+# Richiamato anche dopo restore e prima dei controlli di disponibilità dei dati.
+# Le opzioni restano configurabili; i risultati non applicabili vengono rimossi.
+.mzUpdateTost <- function(self) {
+    requested <- isTRUE(self$options$showTost) || isTRUE(self$options$tostPlotShow)
+    blocked <- .mzTostHasModerators(self)
+    . <- self$options$translate
+    message <- if (requested && blocked)
+        .('TOST is available only for models without moderators. Testing the meta-regression intercept would address a different question. Remove the moderators to request this TOST.') else ''
+    notice <- self$results$items$tostNotice
+    notice$setContent(message)
+    notice$setVisible(nzchar(message))
+    self$results$mzTostPlot$setVisible(!blocked && isTRUE(self$options$tostPlotShow))
+    self$results$outHtmlTost$setVisible(!blocked && isTRUE(self$options$showTost))
+    if (blocked) {
+        self$results$mzTostPlot$setState(NULL)
+        self$results$outHtmlTost$setContent('')
+    }
+    invisible(NULL)
+}
+
 .mzComputeTOST <- function(self) {
     if (!isTRUE(self$options$showTost)) return(invisible(NULL))
     res <- self$modelResults
     if (is.null(res) || jmvcore::isError(res)) return(invisible(NULL))
+    if (.mzTostHasModerators(self, res)) return(invisible(NULL))
     jinfo("[OPT/TOST] render", .loc = "mzOptionalMethodsService.R:8")
     .mzSetHtmlResult(self, self$results$outHtmlTost, 'tost', mzHtmlTost(
         self=self, res=res, lower=self$options$tostLower,

@@ -827,7 +827,7 @@ const labbeDiagnosticConfig = {
       margin: "25px 0 0 0",
       options: [
         { value: "log",    text: _("Log scale") },
-        { value: "exp",    text: _("Odds scale") },
+        { value: "exp",    text: _("Exponential scale") },
         { value: "plogis", text: _("Risk scale (0-1)") },
       ],
       default: "log",

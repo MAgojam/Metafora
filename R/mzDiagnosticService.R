@@ -42,7 +42,18 @@ mzUpdatePlots <- function(self) {
         spec <- .mzDiagnosticSpecs[[name]]
         image <- self$results[[name]]
         if (is.null(image) || !isTRUE(self$options[[spec$show]])) next
-        if (!identical(image$state, model)) image$setState(model)
+        if (identical(name, 'mzTostPlot') && .mzTostHasModerators(self, model)) next
+        state <- model
+        # Aggiorna una volta anche le immagini salvate prima delle correzioni.
+        # L'attributo riguarda soltanto la cache Image, non il fit statistico.
+        if (name %in% c('mzRadialPlot', 'mzLabbePlot'))
+            attr(state, 'mzDiagnosticRenderVersion') <- 'scientific-geometry-1'
+        if (!identical(attr(image$state, 'mzDiagnosticRenderVersion'),
+                       attr(state, 'mzDiagnosticRenderVersion'))) {
+            image$.setPath(NULL)
+            image$.setPlot(NULL)
+        }
+        if (!identical(image$state, state)) image$setState(state)
         .mzSetDiagnosticSize(image, spec)
     }
 }

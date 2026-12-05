@@ -384,7 +384,7 @@ GEN = "observed outcome")
     paragraphs <- c(paragraphs, paste0("<p>", paste(p3, collapse = " "), "</p>"))
 
   # --- paragrafo 4: bias di pubblicazione -----------------------------------
-  ranktest_res <- tryCatch(suppressWarnings(ranktest(x)), error = function(e) NULL)
+  ranktest_res <- tryCatch(suppressWarnings(metafor::ranktest(x)), error = function(e) NULL)
   regtest_res  <- tryCatch(mzRegtest(x), error = function(e) NULL)
 
   if (!is.null(ranktest_res) && !is.null(regtest_res)) {
